@@ -136,6 +136,7 @@ def test_walk_market_depth_exhaustion_partial_fill() -> None:
 def test_crossed_book_rejection() -> None:
     """Applying a crossed snapshot (best bid >= best ask) should be rejected."""
     import pytest
+
     from pybook import PyBookError
 
     spec = InstrumentSpec(2, 5, 10, 100)

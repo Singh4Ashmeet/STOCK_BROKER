@@ -4,15 +4,15 @@ from __future__ import annotations
 
 try:
     from pybook._pybook import (
-        __version__,
-        build_info,
+        DataGapError,
+        EventBatch,
+        EventReader,
         InstrumentSpec,
         OrderBook,
-        EventReader,
-        EventBatch,
         PyBookError,
-        DataGapError,
         SchemaVersionError,
+        __version__,
+        build_info,
     )
 except ImportError:
     # Allow importing version before compilation if needed
@@ -22,13 +22,13 @@ except ImportError:
         return {"version": __version__, "status": "uncompiled"}
 
 __all__ = [
-    "__version__",
-    "build_info",
+    "DataGapError",
+    "EventBatch",
+    "EventReader",
     "InstrumentSpec",
     "OrderBook",
-    "EventReader",
-    "EventBatch",
     "PyBookError",
-    "DataGapError",
     "SchemaVersionError",
+    "__version__",
+    "build_info",
 ]

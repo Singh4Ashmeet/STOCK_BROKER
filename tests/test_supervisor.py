@@ -9,14 +9,10 @@ without starting real services.
 
 from __future__ import annotations
 
-import importlib
-import json
 import os
 import sys
-import textwrap
 from pathlib import Path
 from types import SimpleNamespace
-from unittest import mock
 
 import pytest
 
@@ -24,8 +20,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import main as supervisor  # noqa: E402
-
+import main as supervisor
 
 # ---------------------------------------------------------------------------
 # Finding 1: ``stop`` subcommand removed

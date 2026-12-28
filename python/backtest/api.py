@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import sys
 import json
+import sys
 import uuid
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,15 +18,15 @@ from pydantic import BaseModel, Field
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from pybook import InstrumentSpec
 from engine import (
     Engine,
     buy_and_hold_strategy,
-    random_entry_strategy,
-    order_book_imbalance_strategy,
     compute_deflated_sharpe,
+    order_book_imbalance_strategy,
+    random_entry_strategy,
 )
 
+from pybook import InstrumentSpec
 
 # ============================================================================
 # API Models
@@ -42,8 +42,8 @@ class JobStatus(str, Enum):
 
 class BacktestRequest(BaseModel):
     strategy_name: str = "order_book_imbalance"
-    strategy_params: Dict[str, Any] = Field(default_factory=dict)
-    engine_params: Dict[str, Any] = Field(default_factory=dict)
+    strategy_params: dict[str, Any] = Field(default_factory=dict)
+    engine_params: dict[str, Any] = Field(default_factory=dict)
     data_path: str
     start_time_ns: int
     end_time_ns: int
@@ -61,7 +61,7 @@ class JobStatusResponse(BaseModel):
     status: JobStatus
     progress: float = 0.0
     message: str = ""
-    result: Optional[Dict[str, Any]] = None
+    result: dict[str, Any] | None = None
 
 
 class ArtifactInfo(BaseModel):
@@ -73,8 +73,8 @@ class ArtifactInfo(BaseModel):
 
 
 # In-memory job store (would use Redis in production)
-_job_store: Dict[str, Dict[str, Any]] = {}
-_artifact_store: Dict[str, Dict[str, Any]] = {}
+_job_store: dict[str, dict[str, Any]] = {}
+_artifact_store: dict[str, dict[str, Any]] = {}
 
 
 # ============================================================================
@@ -230,7 +230,7 @@ async def run_backtest_job(job_id: str):
     except Exception as e:
         _job_store[job_id]["status"] = JobStatus.FAILED
         _job_store[job_id]["error"] = str(e)
-        _job_store[job_id]["message"] = f"Backtest failed: {str(e)}"
+        _job_store[job_id]["message"] = f"Backtest failed: {e!s}"
 
 
 # ============================================================================
@@ -269,7 +269,7 @@ async def get_job_status(job_id: str):
     )
 
 
-@app.get("/backtests/{job_id}/artifacts", response_model=List[ArtifactInfo])
+@app.get("/backtests/{job_id}/artifacts", response_model=list[ArtifactInfo])
 async def list_artifacts(job_id: str):
     if job_id not in _artifact_store:
         return []
@@ -293,8 +293,8 @@ async def download_artifact(job_id: str, artifact_id: str):
     return FileResponse(artifact["path"], filename=Path(artifact["path"]).name)
 
 
-@app.get("/backtests", response_model=List[JobStatusResponse])
-async def list_jobs(status: Optional[JobStatus] = None, limit: int = 50, offset: int = 0):
+@app.get("/backtests", response_model=list[JobStatusResponse])
+async def list_jobs(status: JobStatus | None = None, limit: int = 50, offset: int = 0):
     jobs = list(_job_store.values())
     if status:
         jobs = [j for j in jobs if j["status"] == status]
@@ -317,8 +317,8 @@ async def list_jobs(status: Optional[JobStatus] = None, limit: int = 50, offset:
 
 
 class WalkForwardRequest(BaseModel):
-    strategy_params: Dict[str, Any]
-    param_grid: Dict[str, List[Any]]
+    strategy_params: dict[str, Any]
+    param_grid: dict[str, list[Any]]
     data_path: str
     start_time_ns: int
     end_time_ns: int
@@ -349,8 +349,8 @@ async def run_walkforward(request: WalkForwardRequest, background_tasks: Backgro
 
 
 class SensitivityRequest(BaseModel):
-    base_params: Dict[str, Any]
-    param_ranges: Dict[str, List[float]]  # param -> [min, max, steps]
+    base_params: dict[str, Any]
+    param_ranges: dict[str, list[float]]  # param -> [min, max, steps]
     metric: str = "sharpe_ratio"
     n_samples: int = 50
     method: str = "random"  # "grid", "random", "sobol"

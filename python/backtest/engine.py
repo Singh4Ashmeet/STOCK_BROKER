@@ -57,7 +57,6 @@ class QueuedOrder:
     def limit_price(self) -> float:
         return self.order.limit_price or 0.0
     
-    @property
     def is_marketable(self, best_bid: float, best_ask: float) -> bool:
         """Check if order is marketable given current best bid/ask."""
         if self.is_buy:

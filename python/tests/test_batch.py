@@ -1,8 +1,10 @@
 """Tests for pybook.EventBatch container and conversions."""
 
+from pathlib import Path
+
 import numpy as np
 import pyarrow as pa
-from pathlib import Path
+
 from pybook import EventReader
 
 REPO_ROOT = Path(__file__).resolve().parents[2]

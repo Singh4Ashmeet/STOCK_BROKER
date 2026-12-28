@@ -1,6 +1,7 @@
 """Parity test: Replay recorded day through pybook and assert invariants across all events."""
 
 from pathlib import Path
+
 from pybook import EventReader
 
 REPO_ROOT = Path(__file__).resolve().parents[2]

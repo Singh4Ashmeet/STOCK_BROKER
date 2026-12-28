@@ -430,7 +430,7 @@ impl Book {
                     .expect("valid price_ticks: price_ticks validated on insert");
                 levels.push((price, level.qty));
             }
-            idx = self.prev_occupied_bid(i);
+            idx = self.next_occupied_bid(i);
         }
         // Collect from far (highest price first)
         for (&price_ticks, &qty) in self.bid_far.iter().rev() {
@@ -825,6 +825,7 @@ impl Book {
     }
 
     #[allow(clippy::arithmetic_side_effects)]
+    #[allow(dead_code)]
     fn prev_occupied_bid(&self, start_idx: usize) -> Option<usize> {
         if start_idx == 0 {
             return None;
